@@ -3344,6 +3344,40 @@ body.role-operator #katalog-mode-tabs [data-mode="pemilik"] { display: none !imp
 }
 .lokasi-map-num.is-empty { color: var(--kraft-muted); font-weight: 500; }
 
+/* ---- Warna sel peta lokasi menurut jumlah pallet (lihat getLevelPalletLokasi di script.js) ---- */
+.lokasi-map-dot.is-lega  { background: var(--hijau); }
+.lokasi-map-dot.is-padat { background: var(--emas); }
+.lokasi-map-dot.is-penuh { background: var(--merah-flag); }
+.lokasi-map-legend { flex-wrap: wrap; row-gap: 6px; }
+
+.lokasi-map-cell.is-lvl-lega  { background: var(--hijau-soft);       border-color: var(--hijau); }
+.lokasi-map-cell.is-lvl-padat { background: var(--emas-soft);        border-color: var(--emas); }
+.lokasi-map-cell.is-lvl-penuh { background: color-mix(in srgb, var(--merah-flag) 16%, var(--kertas)); border-color: var(--merah-flag); }
+
+.lokasi-map-cell.is-lvl-lega  .lokasi-map-code, .lokasi-map-cell.is-lvl-lega  .lokasi-map-num { color: var(--hijau); }
+.lokasi-map-cell.is-lvl-padat .lokasi-map-code, .lokasi-map-cell.is-lvl-padat .lokasi-map-num { color: var(--text-warning-soft); }
+.lokasi-map-cell.is-lvl-padat .lokasi-map-pallet { color: var(--text-warning-soft); font-weight: 700; }
+.lokasi-map-cell.is-lvl-penuh .lokasi-map-code, .lokasi-map-cell.is-lvl-penuh .lokasi-map-num { color: var(--merah-flag); }
+.lokasi-map-cell.is-lvl-penuh .lokasi-map-pallet { color: var(--merah-flag); font-weight: 700; }
+/* sel penuh diberi garis tebal supaya tetap terbedakan untuk yang sulit membedakan warna */
+.lokasi-map-cell.is-lvl-penuh { border-width: 2.5px; }
+
+/* ---- Stempel "FULL" pada lokasi penuh ---- */
+.lokasi-map-stamp {
+  display: inline-block; align-self: center; margin-top: 2px;
+  font-family: var(--font-mono); font-weight: 800; letter-spacing: 1.5px; line-height: 1;
+  font-size: var(--fs, 10px); color: var(--merah-flag);
+  padding: 2px 5px; border: 2px solid var(--merah-flag); border-radius: 4px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--merah-flag) 45%, transparent);
+  transform: rotate(-9deg); opacity: .92; white-space: nowrap; text-transform: uppercase;
+}
+.lokasi-map-stamp.is-mini {
+  font-size: clamp(6px, 1.9vw, 9px); letter-spacing: .4px; padding: 1px 2px;
+  border-width: 1.5px; border-radius: 3px; box-shadow: none; margin: 0;
+}
+
+
+
 @media (max-width: 640px) {
   .modal-overlay { padding: 12px 8px; }
   .modal-panel:has(.lokasi-map-grid) { padding: 16px 12px; border-radius: 14px; }

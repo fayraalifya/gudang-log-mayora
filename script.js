@@ -5869,6 +5869,33 @@ function buildLokasiOccupancy(entries) {
   return Object.values(bloks).sort((a, b) => a.blok.localeCompare(b.blok));
 }
 
+// ---- Level warna sel peta lokasi, berdasarkan JUMLAH PALLET di lokasi itu ----
+// Batas PENUH = kapasitas lokasi, diambil dari getBatasLokasiPallet() (per Blok).
+// Batas LEGA ikut menyesuaikan kapasitas tiap Blok:
+//   - default: BATAS_LEGA_RASIO x kapasitas lokasi (20/47 -> 47 pallet = lega s/d 20)
+//   - kalau mau angka khusus untuk Blok tertentu, isi BATAS_LEGA_PER_BLOK,
+//     mis. { A: 15, G: 25 } (satuan pallet, menimpa hitungan otomatis).
+//   Kosong : 0 pallet                  -> abu/kraft putus-putus
+//   Lega   : 1 s/d batas lega          -> HIJAU
+//   Padat  : > batas lega s/d < penuh  -> ORANYE
+//   Penuh  : >= kapasitas lokasi       -> MERAH
+const BATAS_LEGA_RASIO = 20 / 47;
+const BATAS_LEGA_PER_BLOK = {};
+function getBatasLegaLokasi(lokasi) {
+  const blok = getBlokFromLokasi(lokasi);
+  if (BATAS_LEGA_PER_BLOK[blok] != null) return BATAS_LEGA_PER_BLOK[blok];
+  const batas = getBatasLokasiPallet(lokasi);
+  return batas ? Math.max(1, Math.round(batas * BATAS_LEGA_RASIO)) : 20;
+}
+function getLevelPalletLokasi(lokasi, pallet) {
+  const p = Number(pallet) || 0;
+  if (p <= 0) return 'kosong';
+  const batas = getBatasLokasiPallet(lokasi);
+  if (batas && p >= batas) return 'penuh';
+  if (p <= getBatasLegaLokasi(lokasi)) return 'lega';
+  return 'padat';
+}
+
 // ---- Modal peta lokasi per blok — grid kecil semua rak di blok tsb,
 // ditandai TERISI (ada stok) / KOSONG (belum ada stok), klik satu rak untuk
 // lihat detail (kalau terisi) atau info singkat (kalau kosong).
@@ -5880,6 +5907,9 @@ function openBlokModal(blok) {
   const total = data.terisi + data.kosong;
   const batasBlok = getBatasPalletBlok(data.blok);
   const isOver = batasBlok ? data.totalPallet > batasBlok : false;
+  const refLokasi = data.slots.length ? data.slots[0].lokasi : data.blok;
+  const batasLega = getBatasLegaLokasi(refLokasi);
+  const batasPenuh = getBatasLokasiPallet(refLokasi) || 47;
 
   modalBody.innerHTML = `
     <div class="modal-item-head">
@@ -5896,8 +5926,10 @@ function openBlokModal(blok) {
     <div class="modal-section">
       <h4>Peta Lokasi (klik untuk detail)</h4>
       <div class="lokasi-map-legend">
-        <span class="lokasi-map-legend-item"><i class="lokasi-map-dot is-terisi"></i>Terisi</span>
         <span class="lokasi-map-legend-item"><i class="lokasi-map-dot is-kosong"></i>Kosong</span>
+        <span class="lokasi-map-legend-item"><i class="lokasi-map-dot is-lega"></i>Lega (1–${batasLega})</span>
+        <span class="lokasi-map-legend-item"><i class="lokasi-map-dot is-padat"></i>Padat (${batasLega + 1}–${batasPenuh - 1})</span>
+        <span class="lokasi-map-legend-item"><i class="lokasi-map-dot is-penuh"></i>Penuh (${batasPenuh})</span>
       </div>
       <div class="lokasi-map-hint" id="lokasi-map-hint" hidden>Baris = lorong, kolom = tingkat. Angka = jumlah pallet. Ketuk kotak untuk detail.</div>
       <div class="lokasi-map-grid" id="lokasi-map-grid"></div>
@@ -5909,13 +5941,17 @@ function openBlokModal(blok) {
   const buatSel = (s, labelPendek) => {
     const cell = document.createElement('button');
     cell.type = 'button';
-    cell.className = `lokasi-map-cell is-${s.status}`;
+    cell.className = `lokasi-map-cell is-${s.status} is-lvl-${getLevelPalletLokasi(s.lokasi, s.pallet)}`;
     cell.title = s.status === 'terisi'
       ? `${s.lokasi} — Terisi (${s.qty.toLocaleString('id-ID')} pcs${s.pallet ? `, ${roundPalletDisplay(s.pallet)} pallet` : ''})`
       : `${s.lokasi} — Kosong`;
     cell.innerHTML = `
       <span class="lokasi-map-code">${escapeHtml(labelPendek)}</span>
-      ${s.status === 'terisi' ? `<span class="lokasi-map-pallet">${s.pallet ? roundPalletDisplay(s.pallet) : 0} pallet</span>` : ''}
+      ${s.status === 'terisi'
+        ? (getLevelPalletLokasi(s.lokasi, s.pallet) === 'penuh'
+            ? '<span class="lokasi-map-stamp">FULL</span>'
+            : `<span class="lokasi-map-pallet">${s.pallet ? roundPalletDisplay(s.pallet) : 0} pallet</span>`)
+        : ''}
     `;
     cell.addEventListener('click', () => {
       if (s.status === 'terisi') {
@@ -5988,7 +6024,9 @@ function openBlokModal(blok) {
             const cell = buatSel(s, `${data.blok}-${pad2(l)}-${pad2(t)}`);
             cell.classList.add('is-compact');
             cell.innerHTML = s.status === 'terisi'
-              ? `<span class="lokasi-map-num">${s.pallet ? roundPalletDisplay(s.pallet) : 0}</span>`
+              ? (getLevelPalletLokasi(s.lokasi, s.pallet) === 'penuh'
+                  ? '<span class="lokasi-map-stamp is-mini">FULL</span>'
+                  : `<span class="lokasi-map-num">${s.pallet ? roundPalletDisplay(s.pallet) : 0}</span>`)
               : '<span class="lokasi-map-num is-empty">–</span>';
             grid.appendChild(cell);
           } else {
