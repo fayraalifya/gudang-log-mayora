@@ -7211,7 +7211,7 @@ function renderOperatorDetailRiwayat(el, stats) {
             <th>Tanggal &amp; Waktu</th>
             <th>Lokasi</th>
             <th>Pemilik Barang</th>
-            <th>Jumlah Item</th>
+            <th>Jumlah Pallet</th>
             <th>Aksi</th>
           </tr>
         </thead>
@@ -7221,7 +7221,7 @@ function renderOperatorDetailRiwayat(el, stats) {
               <td>${formatWaktu(t.createdAt)}</td>
               <td>${escapeHtml(t.lokasi || '-')}</td>
               <td>${escapeHtml(t.pemilik || '-')}</td>
-              <td>${(t.jumlah || 0).toLocaleString('id-ID')}</td>
+              <td>${t.jumlahPallet != null && t.jumlahPallet !== '' ? Number(t.jumlahPallet).toLocaleString('id-ID') : '-'}</td>
               <td><button type="button" class="btn-secondary op-detail-btn-detail" data-entry-id="${t.id}">Lihat Detail</button></td>
             </tr>
           `).join('') : `<tr><td colspan="5" class="empty-state">Operator ini belum memiliki riwayat transaksi.</td></tr>`}

@@ -3412,3 +3412,9 @@ body.role-operator #katalog-mode-tabs [data-mode="pemilik"] { display: none !imp
 .kap-alert-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .kap-alert-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 13px; padding: 6px 0; border-top: 1px dashed var(--merah); }
 .kap-alert-list em { font-style: normal; font-weight: 700; }
+
+/* Modal Detail/Riwayat harus tampil DI ATAS panel detail operator (z-index 300).
+   Sebelumnya sama-sama 300 dan panel operator ada setelahnya di HTML, jadi klik
+   "Tutup"/"x" di modal malah kena overlay panel operator dan menutup panel itu. */
+#kds-detail-modal.modal-overlay,
+#kds-riwayat-modal.modal-overlay { z-index: 350; }
