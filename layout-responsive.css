@@ -1,0 +1,397 @@
+/* ==========================================================================
+   LAYOUT RESPONSIVE — GDPM•LOG
+   Dimuat SETELAH style.css (lihat <link> di index.html). Hanya mengubah
+   tata letak; warna & tema tetap memakai variabel yang sudah ada, jadi
+   mode gelap ikut otomatis. HTML dan script.js tidak perlu diubah.
+
+   HP      : sampai 640px   -> gaya aplikasi (header ringkas, menu di bawah)
+   Tablet  : 641–1023px     -> tidak diubah (tampilan lama)
+   Laptop  : 1024px ke atas -> gaya dashboard (menu samping, konten lebar)
+========================================================================== */
+
+
+/* ==========================================================================
+   LAPTOP — gaya dashboard (memakai seluruh lebar layar, rail menu ramping)
+========================================================================== */
+@media (min-width: 1024px) {
+
+  :root { --rail-w: 200px; --page-pad: 28px; }
+
+  /* Header: penuh lebar, tipis */
+  .app-header { position: sticky; top: 0; }
+  .header-inner {
+    max-width: none; padding: 10px var(--page-pad);
+  }
+  .brand-icon { width: 38px; height: 38px; }
+
+  /* Konten: pakai lebar layar */
+  .app-main,
+  body.role-admin .app-main {
+    max-width: none; padding: 18px var(--page-pad) 40px;
+  }
+
+  /* Banner "Tersambung..." tidak perlu — sudah ada di pil header.
+     Yang tampil hanya kalau gagal tersambung. */
+  .connect-panel:has(#connect-connecting:not([hidden])),
+  .connect-panel:has(#connect-connected:not([hidden])) { display: none; }
+  .offline-banner { margin-bottom: 12px; }
+
+  /* ---- Rail menu: ramping, tanpa kotak besar ---- */
+  .admin-shell { flex-direction: row; align-items: flex-start; gap: 24px; }
+  .admin-sidebar,
+  body.role-operator #op-nav {
+    flex: 0 0 var(--rail-w); width: var(--rail-w);
+    display: flex; flex-direction: column; flex-wrap: nowrap; gap: 2px;
+    position: sticky; top: 76px; align-self: flex-start;
+    padding: 0; margin: 0;
+    background: transparent; border: 0; box-shadow: none; border-radius: 0;
+    overflow: visible;
+  }
+  .admin-nav-btn,
+  body.role-operator .op-nav .op-nav-btn {
+    width: 100%; flex: none; position: relative;
+    display: flex; align-items: center; justify-content: flex-start; gap: 10px;
+    padding: 10px 12px; border-radius: 9px; text-align: left;
+    font-size: 13.5px; line-height: 1.2;
+  }
+  .admin-nav-icon { display: flex; }
+  .admin-nav-label { white-space: normal; max-width: none; }
+  .admin-nav-btn .admin-nav-badge { margin-left: auto; position: static; }
+
+  /* ---- OPERATOR: rail kiri + panel kanan ---- */
+  body.role-operator .app-main {
+    display: grid; grid-template-columns: var(--rail-w) minmax(0, 1fr);
+    column-gap: 24px; align-items: start;
+  }
+  body.role-operator .app-main > * { grid-column: 2; min-width: 0; }
+  body.role-operator .app-main > #op-nav { grid-column: 1; grid-row: 1 / span 30; }
+
+  /* Pilihan Masuk/Keluar: bar tipis, bukan dua tombol raksasa */
+  body.role-operator .jenis-toggle { max-width: 520px; margin-bottom: 14px; gap: 10px; }
+  body.role-operator .jenis-btn { padding: 11px 14px; font-size: 13px; border-width: 2px; }
+
+  /* Form: seluruh lebar, grid 12 kolom -> 3 field per baris */
+  body.role-operator #form-laporan { max-width: none; padding: 22px 26px 24px; margin-bottom: 20px; }
+  body.role-operator #form-laporan .card-title { margin-bottom: 14px; }
+  body.role-operator #form-laporan .field-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px 18px;
+  }
+  body.role-operator #form-laporan .field { grid-column: span 4; }
+  body.role-operator #form-laporan .field-full { grid-column: 1 / -1; }
+  /* Nama operator (4) + Nama barang (8) sebaris */
+  body.role-operator #form-laporan .field-grid > .field:nth-child(1) { grid-column: span 4; }
+  body.role-operator #form-laporan .field-grid > .field:nth-child(2) { grid-column: span 8; }
+  body.role-operator #form-laporan .field label { margin-bottom: 5px; }
+  body.role-operator #form-laporan .btn-submit { width: auto; min-width: 320px; float: right; margin-top: 4px; }
+  body.role-operator #form-laporan::after { content: ""; display: block; clear: both; }
+
+  /* ---- ADMIN: kartu dashboard lebih rapat ---- */
+  .dash-card { padding: 18px 20px; }
+  .dash-row-3 { gap: 14px; }
+  .dash-mini-grid { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 10px; }
+  .admin-content > *, .admin-panel > * { min-width: 0; }
+  .katalog-table-wrap { max-width: 100%; }
+
+  /* Nama barang di daftar Top 5 jangan terpotong jadi "T..." */
+  .dash-rank-name { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; word-break: break-word; }
+  .dash-rank-row { align-items: center; }
+}
+
+/* 1024–1399: kartu kuartet jadi 2 kolom, rangkuman gerak 3 kolom */
+@media (min-width: 1024px) and (max-width: 1399px) {
+  .dash-row-3.dash-row-quad { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dash-move-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* 1400+: 4 kolom penuh, 6 kartu gerak sebaris */
+@media (min-width: 1400px) {
+  .dash-row-3.dash-row-quad { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .dash-move-grid { grid-template-columns: repeat(6, 1fr); }
+}
+
+/* Layar sangat lebar: batasi supaya baris tidak terlalu panjang */
+@media (min-width: 1900px) {
+  .header-inner, .app-main, body.role-admin .app-main { max-width: 1840px; }
+}
+
+
+/* ==========================================================================
+   HP — gaya aplikasi mobile
+========================================================================== */
+@media (max-width: 640px) {
+
+  /* ---- Header ringkas & menempel ---- */
+  .app-header {
+    position: sticky; top: 0;
+    border-bottom-width: 3px;
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .header-inner { flex-wrap: nowrap; gap: 8px; padding: 10px 14px; }
+  .brand { gap: 9px; min-width: 0; }
+  .brand-icon { width: 34px; height: 34px; font-size: 16px; }
+  .brand-title { font-size: 17px; }
+  .brand-sub { display: none; }
+  .header-user { gap: 8px; margin-left: auto; width: auto; flex-wrap: nowrap; justify-content: flex-end; }
+
+  /* Status koneksi: cukup titik (menimpa aturan lama yang membuatnya satu baris penuh) */
+  .header-status-pill { order: 0; flex: 0 0 auto; padding: 8px; gap: 0; }
+  .header-status-pill #header-status-text { display: none; }
+
+  /* Nama & peran disembunyikan, avatar tetap */
+  .header-avatar-info { display: none; }
+  .header-avatar { width: 34px; height: 34px; }
+
+  /* Tombol Keluar / Install / Tema jadi ikon saja, area sentuh 40px */
+  .btn-logout, .btn-install-app { font-size: 0; gap: 0; padding: 0; width: 40px; height: 40px; justify-content: center; }
+  .btn-theme-toggle { width: 40px; height: 40px; }
+
+  /* ---- Ruang untuk menu bawah ---- */
+  .app-main {
+    padding: 16px 14px calc(92px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* ---- Menu bawah (operator & admin) ---- */
+  #op-nav,
+  #admin-nav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+    margin: 0; width: auto;
+    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+    gap: 2px; padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    background: var(--kertas);
+    border: 0; border-top: 1px solid var(--kraft-line); border-radius: 0;
+    box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.08);
+    overflow: visible; flex-wrap: nowrap;
+  }
+  #op-nav .op-nav-btn,
+  #admin-nav .admin-nav-btn {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3px; min-height: 52px; padding: 6px 2px; width: auto;
+    font-size: 11px; line-height: 1.15; text-align: center;
+    border-radius: 12px; border: 0; flex: none;
+  }
+  #op-nav .op-nav-btn { font-size: 11.5px; }
+  #admin-nav .admin-nav-icon { display: flex; opacity: .8; }
+  #admin-nav .admin-nav-icon svg { width: 20px; height: 20px; }
+  #admin-nav .admin-nav-label {
+    white-space: normal; max-width: none; overflow: visible;
+    text-overflow: clip; font-size: 10px; line-height: 1.1;
+  }
+
+  /* Toast naik di atas menu bawah */
+  .toast {
+    left: 12px; right: 12px; bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+    max-width: none;
+  }
+
+  /* ---- Form laporan ---- */
+  .jenis-toggle { gap: 8px; margin-bottom: 14px; }
+  .jenis-btn { padding: 15px 8px; font-size: 13px; border-width: 2px; border-radius: 12px; }
+
+  .card {
+    padding: 18px 16px; margin-bottom: 18px;
+    border-width: 1px; border-radius: 16px;
+  }
+  .card-title { font-size: 18px; margin-bottom: 14px; }
+  .field-grid { grid-template-columns: 1fr; gap: 14px; }
+
+  /* Input besar, 16px supaya iOS tidak zoom saat fokus */
+  .input-icon input,
+  .field input,
+  .field select,
+  .field textarea { font-size: 16px; }
+  .input-icon, .select-btn { min-height: 50px; }
+
+  #form-laporan .btn-submit { width: 100%; min-height: 54px; font-size: 15px; }
+
+  /* Tab katalog bisa digeser ke samping */
+  .katalog-tabs { overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .katalog-tabs::-webkit-scrollbar { display: none; }
+  .katalog-tab-btn { flex: 0 0 auto; padding: 11px 16px; }
+
+  /* Tabel digeser ke samping di dalam wadahnya, halaman tidak ikut melebar */
+  .katalog-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+
+/* HP kecil */
+@media (max-width: 380px) {
+  .brand-title { font-size: 15px; }
+  .header-status-pill { display: none; }
+  #op-nav .op-nav-btn { font-size: 10.5px; }
+}
+
+
+/* ==========================================================================
+   ANIMASI & MENU YANG BISA DILIPAT
+   Perilakunya diatur layout-responsive.js (tombol lipat, indikator geser).
+========================================================================== */
+
+/* Lebar rail bisa dianimasikan (variabel dianggap panjang, bukan teks) */
+@property --rail-w { syntax: '<length>'; inherits: true; initial-value: 200px; }
+
+@keyframes lrPanelIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes lrPop     { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes lrNavUp   { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes lrBounce  { 0% { transform: scale(1); } 40% { transform: scale(1.28) translateY(-2px); } 100% { transform: scale(1); } }
+
+/* ---- Tombol lipat & indikator (dasar, semua ukuran) ---- */
+.rail-toggle { display: none; }
+.nav-indicator {
+  position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 0;
+  border-radius: 9px; background: var(--navy); opacity: 0; pointer-events: none;
+  box-shadow: 0 4px 12px rgba(11, 31, 58, 0.22);
+  transform: translate(var(--ix, 0px), var(--iy, 0px));
+  transition: transform .42s cubic-bezier(.34, 1.3, .5, 1), width .3s ease, height .3s ease, opacity .2s ease;
+}
+.is-resizing .nav-indicator { transition: none; }
+/* Menu aktif jadi transparan: latar navy-nya digantikan indikator yang bergeser */
+.has-indicator .op-nav-btn,
+.has-indicator .admin-nav-btn { position: relative; z-index: 1; }
+.has-indicator .op-nav-btn.is-active,
+.has-indicator .admin-nav-btn.is-active {
+  background: transparent !important; box-shadow: none !important; border-color: transparent !important;
+  color: var(--text-on-dark) !important;
+}
+.op-nav-btn, .admin-nav-btn { transition: color .2s ease, background-color .2s ease, transform .15s ease; }
+.nav-ico { display: inline-flex; align-items: center; justify-content: center; flex: none; line-height: 1; }
+.nav-lbl { white-space: nowrap; }
+
+/* ---- Animasi pindah panel & kemunculan form ---- */
+.op-panel:not([hidden]) { animation: lrPanelIn .36s cubic-bezier(.2, .7, .2, 1) backwards; }
+#op-panel-laporan:not([hidden]) .field-grid > .field { animation: lrPop .45s cubic-bezier(.2, .7, .2, 1) backwards; }
+#op-panel-laporan:not([hidden]) .field-grid > .field:nth-child(1) { animation-delay: 0.05s; }
+#op-panel-laporan:not([hidden]) .field-grid > .field:nth-child(2) { animation-delay: 0.08s; }
+#op-panel-laporan:not([hidden]) .field-grid > .field:nth-child(3) { animation-delay: 0.11s; }
+#op-panel-laporan:not([hidden]) .field-grid > .field:nth-child(4) { animation-delay: 0.14s; }
+#op-panel-laporan:not([hidden]) .field-grid > .field:nth-child(5) { animation-delay: 0.17s; }
+#op-panel-laporan:not([hidden]) .field-grid > .field:nth-child(6) { animation-delay: 0.20s; }
+#op-panel-laporan:not([hidden]) .field-grid > .field:nth-child(7) { animation-delay: 0.23s; }
+#op-panel-laporan:not([hidden]) .field-grid > .field:nth-child(8) { animation-delay: 0.26s; }
+#op-panel-laporan:not([hidden]) .field-grid > .field:nth-child(9) { animation-delay: 0.29s; }
+#op-panel-laporan:not([hidden]) .field-grid > .field:nth-child(10) { animation-delay: 0.32s; }
+#op-panel-laporan:not([hidden]) .field-grid > .field:nth-child(11) { animation-delay: 0.35s; }
+#op-panel-laporan:not([hidden]) .field-grid > .field:nth-child(12) { animation-delay: 0.38s; }
+#op-panel-laporan:not([hidden]) .field-grid > .field:nth-child(13) { animation-delay: 0.41s; }
+#op-panel-laporan:not([hidden]) .field-grid > .field:nth-child(14) { animation-delay: 0.44s; }
+
+/* ---- Sentuhan hover & tekan ---- */
+.jenis-btn:active, .btn-submit:active:not(:disabled) { transform: scale(.97); }
+.is-active > .admin-nav-icon svg { animation: lrBounce .45s ease; }
+
+@media (hover: hover) {
+  .dash-card, .dash-move-item, .dash-mini-grid > * {
+    transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease, background-color .22s ease;
+  }
+  .dash-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+  .dash-move-item:hover, .dash-mini-grid > *:hover { transform: translateY(-2px); }
+  .dash-rank-row { transition: transform .18s ease, background-color .18s ease, border-color .18s ease; }
+  .dash-rank-row:hover { transform: translateX(4px); }
+  .admin-nav-icon { transition: transform .2s ease, opacity .2s ease; }
+  .admin-nav-btn:hover .admin-nav-icon { transform: translateX(2px) scale(1.08); opacity: 1; }
+}
+
+/* ==========================================================================
+   LAPTOP — rail yang bisa dilipat
+========================================================================== */
+@media (min-width: 1024px) {
+  :root { transition: --rail-w .38s cubic-bezier(.4, 0, .2, 1); }
+  :root.rail-collapsed { --rail-w: 68px; }
+
+  /* Ikuti variabel lebar rail (menimpa nilai tetap sebelumnya) */
+  .admin-sidebar, body.role-operator #op-nav { flex-basis: var(--rail-w); width: var(--rail-w); }
+  body.role-operator .app-main { grid-template-columns: var(--rail-w) minmax(0, 1fr); }
+
+  .admin-sidebar, body.role-operator #op-nav { position: sticky; z-index: 70; }
+
+  /* Tombol lipat */
+  .rail-toggle {
+    display: flex; align-items: center; gap: 12px; width: 100%;
+    padding: 8px 12px; margin-bottom: 6px; border-radius: 9px;
+    font-family: var(--font-display); font-weight: 600; font-size: 12px; letter-spacing: .3px;
+    color: var(--text-muted); transition: background-color .15s ease, color .15s ease;
+  }
+  .rail-toggle:hover { background: color-mix(in srgb, var(--navy) 9%, transparent); color: var(--ink); }
+  .rt-bars { position: relative; display: block; width: 18px; height: 14px; flex: none; }
+  .rt-bars i {
+    position: absolute; left: 0; height: 2px; border-radius: 2px; background: currentColor;
+    transition: width .3s ease, transform .3s ease;
+  }
+  .rt-bars i:nth-child(1) { top: 0;   width: 18px; }
+  .rt-bars i:nth-child(2) { top: 6px; width: 11px; }
+  .rt-bars i:nth-child(3) { top: 12px; width: 18px; }
+  .rail-toggle:hover .rt-bars i:nth-child(2) { width: 18px; }
+  :root.rail-collapsed .rt-bars i:nth-child(2) { width: 18px; }
+
+  /* Label menyusut halus */
+  .admin-nav-label, .nav-lbl, .rt-label {
+    max-width: 170px; overflow: hidden; white-space: nowrap;
+    transition: max-width .3s ease, opacity .2s ease;
+  }
+  .admin-nav-btn .nav-lbl, .admin-nav-btn .admin-nav-label { text-overflow: ellipsis; }
+  .nav-ico { font-size: 17px; width: 20px; }
+
+  /* Keadaan terlipat: hanya ikon */
+  :root.rail-collapsed .admin-nav-label,
+  :root.rail-collapsed .nav-lbl,
+  :root.rail-collapsed .rt-label { max-width: 0; opacity: 0; }
+  :root.rail-collapsed .admin-nav-btn,
+  :root.rail-collapsed body.role-operator .op-nav .op-nav-btn,
+  :root.rail-collapsed .rail-toggle { justify-content: center; gap: 0; padding-left: 0; padding-right: 0; }
+  :root.rail-collapsed .admin-nav-btn .admin-nav-badge {
+    position: absolute; top: 3px; right: 6px; margin: 0;
+  }
+
+  /* Tooltip saat terlipat */
+  :root.rail-collapsed [data-tip] { position: relative; }
+  :root.rail-collapsed .admin-nav-btn[data-tip]::after,
+  :root.rail-collapsed .op-nav-btn[data-tip]::after,
+  :root.rail-collapsed .rail-toggle[data-tip]::after {
+    content: attr(data-tip);
+    position: absolute; left: calc(100% + 12px); top: 50%;
+    transform: translate(-6px, -50%);
+    padding: 6px 11px; border-radius: 7px; white-space: nowrap;
+    background: var(--navy); color: var(--text-on-dark);
+    font-family: var(--font-body); font-weight: 600; font-size: 12px; letter-spacing: 0;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, .18);
+    opacity: 0; pointer-events: none; z-index: 90;
+    transition: opacity .15s ease, transform .15s ease;
+  }
+  :root.rail-collapsed .admin-nav-btn[data-tip]:hover::after,
+  :root.rail-collapsed .op-nav-btn[data-tip]:hover::after,
+  :root.rail-collapsed .rail-toggle[data-tip]:hover::after,
+  :root.rail-collapsed .admin-nav-btn[data-tip]:focus-visible::after,
+  :root.rail-collapsed .op-nav-btn[data-tip]:focus-visible::after {
+    opacity: 1; transform: translate(0, -50%);
+  }
+
+  /* Indikator pas dengan tinggi tombol */
+  .nav-indicator { border-radius: 9px; }
+}
+
+/* ==========================================================================
+   HP — menu bawah yang hidup
+========================================================================== */
+@media (max-width: 640px) {
+  #op-nav, #admin-nav {
+    animation: lrNavUp .45s cubic-bezier(.2, .7, .2, 1) backwards .1s;
+    transition: transform .3s cubic-bezier(.4, 0, .2, 1);
+  }
+  :root.nav-hidden #op-nav,
+  :root.nav-hidden #admin-nav { transform: translateY(110%); }
+
+  #op-nav .nav-ico { font-size: 20px; width: auto; }
+  #op-nav .nav-lbl { font-size: 11px; white-space: nowrap; }
+  .nav-indicator { border-radius: 12px; box-shadow: 0 3px 10px rgba(11, 31, 58, 0.25); }
+
+  /* Toast ikut turun saat menu bawah bersembunyi */
+  .toast { transition: bottom .3s ease; }
+  :root.nav-hidden .toast { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* Hormati pengaturan "kurangi gerakan" */
+@media (prefers-reduced-motion: reduce) {
+  :root, .op-panel, .field, .nav-indicator, .rail-toggle, .rt-bars i,
+  .op-nav-btn, .admin-nav-btn, .admin-nav-label, .nav-lbl, .rt-label,
+  #op-nav, #admin-nav, .dash-card, .dash-move-item, .dash-rank-row {
+    animation: none !important; transition: none !important;
+  }
+}

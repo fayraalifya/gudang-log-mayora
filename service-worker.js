@@ -16,11 +16,13 @@
 // masalah error "Cannot read properties of null" yang sebelumnya muncul —
 // tab lama tetap memakai script.js versi lama yang sudah ada di memori).
 // ==========================================================================
-const CACHE_VERSION = 'gdpm-log-v33';
+const CACHE_VERSION = 'gdpm-log-v35';
 const APP_SHELL = [
   './',
   './index.html',
   './style.css',
+  './layout-responsive.css',
+  './layout-responsive.js',
   './script.js',
   './data.js',
   './firebase-config.js',
