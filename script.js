@@ -5510,7 +5510,6 @@ form.addEventListener('submit', async (e) => {
     if (!qtyBoxPerPallet || qtyBoxPerPallet <= 0) return showError('Qty / Pallet (Box/Ikat) wajib diisi dengan angka lebih dari 0.');
   }
   if (!jumlah || jumlah <= 0) return showError(jenis === 'masuk' ? 'Total Qty (Pcs) harus lebih dari 0. Isi Jumlah Pallet Full dan/atau Receh.' : 'Jumlah Qty (Pcs) harus berupa angka lebih dari 0.');
-  if (jumlah >= 1000000) return showError('Jumlah melebihi batas 1.000.000 pcs per laporan. Periksa kembali angka yang dimasukkan.');
   if (!qtyPerPalletRaw || !qtyPerPallet || qtyPerPallet <= 0) return showError('Qty per pallet wajib diisi dengan angka lebih dari 0.');
   // Qty per Box/Ikat opsional, tapi kalau diisi harus angka > 0
   if (qtyPerBoxRaw && (!qtyPerBox || qtyPerBox <= 0)) return showError('Qty per Box/Ikat harus berupa angka lebih dari 0.');
@@ -8412,7 +8411,6 @@ function buildTicketCard(t) {
         if (!newTanggal) return showToast(masuk ? 'Tanggal kedatangan tidak boleh kosong.' : 'Tanggal penginputan tidak boleh kosong.', 'error');
         if (masuk && (newAt > 0) !== (newQtyBoxPallet > 0)) return showToast('Isi @ (Qty per Box/Ikat) dan Qty / Pallet (Box/Ikat) bersamaan, atau kosongkan keduanya.', 'error');
         if (!newJumlah || newJumlah <= 0) return showToast(masuk ? 'Total Qty (Pcs) harus lebih dari 0.' : 'Jumlah Qty (Pcs) harus lebih dari 0.', 'error');
-        if (newJumlah >= 1000000) return showToast('Jumlah melebihi batas 1.000.000 pcs per laporan. Periksa kembali angkanya.', 'error');
         if (qtyPalletRaw && (!newQtyPerPallet || newQtyPerPallet <= 0)) return showToast('Qty per pallet harus lebih dari 0.', 'error');
         if (!qtyPalletRaw && t.qtyPerPallet != null) return showToast('Qty per pallet wajib diisi dengan angka lebih dari 0.', 'error');
         if (!newKeterangan) return showToast('Keterangan wajib diisi untuk setiap perubahan laporan.', 'error');
