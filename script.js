@@ -6241,6 +6241,36 @@ function openTopBarangJenisModal(jenis, range) {
   itemModal.hidden = false;
 }
 
+// Semua operator pada periode terpilih, urut dari total pallet (masuk + keluar)
+// terbanyak ke paling sedikit. Data sudah diurutkan oleh pemanggil.
+function openRankingOperatorModal(daftar, range) {
+  pushModalHistory(() => openRankingOperatorModal(daftar, range));
+  const maks = daftar.length ? daftar[0].totalPallet : 0;
+  modalBody.innerHTML = `
+    <div class="modal-item-head">
+      <div class="modal-item-kode">${escapeHtml(range.label.toUpperCase())}</div>
+      <h2 class="modal-item-nama">Peringkat Operator (Pallet)</h2>
+    </div>
+    <div class="modal-section">
+      ${daftar.length === 0 ? '<p class="vis-empty">Belum ada aktivitas operator pada periode ini.</p>' : `
+        <div class="bar-list">
+          ${daftar.map((o, i) => `
+            <div class="bar-row">
+              <div class="bar-row-top">
+                <span class="bar-row-name">${i + 1}. ${escapeHtml(o.nama)}</span>
+                <span class="bar-row-val">${roundPalletDisplay(o.totalPallet)} pallet</span>
+              </div>
+              <div class="bar-row-track"><div class="bar-row-fill" style="width:${maks > 0 ? Math.max(2, Math.round((o.totalPallet / maks) * 100)) : 0}%"></div></div>
+              <span class="dash-op-pallet">Masuk ${roundPalletDisplay(o.palletMasuk)} pallet (${o.masuk.toLocaleString('id-ID')} laporan) · Keluar ${roundPalletDisplay(o.palletKeluar)} pallet (${o.keluar.toLocaleString('id-ID')} laporan)</span>
+            </div>
+          `).join('')}
+        </div>
+      `}
+    </div>
+  `;
+  itemModal.hidden = false;
+}
+
 function renderDashActivity() {
   const listEl = document.getElementById('dash-activity-list');
   const emptyEl = document.getElementById('dash-activity-empty');
@@ -6498,10 +6528,10 @@ function renderRingkasan() {
       if (t.jumlahPallet != null) opMap[nama].palletKeluar += t.jumlahPallet;
     }
   });
-  const opRanked = Object.entries(opMap)
+  const opSemua = Object.entries(opMap)
     .map(([nama, v]) => ({ nama, ...v, total: v.masuk + v.keluar, totalPallet: v.palletMasuk + v.palletKeluar }))
-    .sort((a, b) => b.totalPallet - a.totalPallet || b.total - a.total)
-    .slice(0, 6);
+    .sort((a, b) => b.totalPallet - a.totalPallet || b.total - a.total);
+  const opRanked = opSemua.slice(0, 6);
   const opTbody = document.getElementById('dash-operator-tbody');
   const opEmpty = document.getElementById('dash-operator-empty');
   if (opTbody && opEmpty) {
@@ -6522,7 +6552,7 @@ function renderRingkasan() {
     }
   }
   const btnOperator = document.getElementById('dash-btn-operator');
-  if (btnOperator) btnOperator.onclick = () => switchAdminPanel('operator');
+  if (btnOperator) btnOperator.onclick = () => openRankingOperatorModal(opSemua, range);
 
   /* ---- 7) AKTIVITAS TERBARU — 5 laporan paling baru, semua waktu ---- */
   renderDashActivity();
@@ -7060,6 +7090,7 @@ function getOperatorStats(nama) {
   return {
     laporan,
     total: laporan.length,
+    totalPallet: laporan.reduce((n, t) => n + (t.jumlahPallet || 0), 0),
     masuk: laporan.filter(t => t.jenis === 'masuk').length,
     keluar: laporan.filter(t => t.jenis === 'keluar').length,
     terakhirAktif: laporan.length ? laporan[0].createdAt : null,
@@ -7069,7 +7100,12 @@ function getOperatorStats(nama) {
 function renderAkunOperator() {
   if (!akunOperatorListEl || currentRole() !== 'admin') return;
 
-  const all = currentOperatorAccounts.slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  // Urut: total pallet terbanyak -> paling sedikit, lalu jumlah laporan, lalu nama.
+  const statsMap = new Map(currentOperatorAccounts.map(a => [a.id, getOperatorStats(a.nama)]));
+  const all = currentOperatorAccounts.slice().sort((a, b) => {
+    const x = statsMap.get(a.id), y = statsMap.get(b.id);
+    return y.totalPallet - x.totalPallet || y.total - x.total || (a.nama || '').localeCompare(b.nama || '');
+  });
   const q = searchAkunOperator ? searchAkunOperator.value.trim().toLowerCase() : '';
   const filtered = q
     ? all.filter(a => (a.nama || '').toLowerCase().includes(q) || (a.idKaryawan || '').toLowerCase().includes(q))
@@ -7089,7 +7125,7 @@ function renderAkunOperator() {
   akunOperatorEmptyEl.hidden = true;
 
   filtered.forEach(a => {
-    const stats = getOperatorStats(a.nama);
+    const stats = statsMap.get(a.id);
     const inisial = (a.nama || '-').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
     const card = document.createElement('button');
     card.type = 'button';
@@ -7099,7 +7135,7 @@ function renderAkunOperator() {
       <div class="akun-operator-avatar">${escapeHtml(inisial || '?')}</div>
       <span class="akun-operator-nama">${escapeHtml(a.nama || '-')}</span>
       <span class="akun-operator-meta">ID Karyawan: <span class="mono">${escapeHtml(a.idKaryawan || '-')}</span></span>
-      <span class="akun-operator-badge">${stats.total.toLocaleString('id-ID')} Laporan</span>
+      <span class="akun-operator-badge">${roundPalletDisplay(stats.totalPallet)} pallet · ${stats.total.toLocaleString('id-ID')} Laporan</span>
       <div class="akun-operator-footer">
         <span class="akun-operator-date">Terakhir aktif: ${stats.terakhirAktif ? formatWaktu(stats.terakhirAktif) : 'Belum ada aktivitas'}</span>
         <svg class="akun-operator-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>
