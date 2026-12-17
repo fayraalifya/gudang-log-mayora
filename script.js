@@ -241,7 +241,7 @@ function isoToExcelDate(iso) {
   const parts = iso.split('-');
   if (parts.length !== 3) return null;
   const [y, m, d] = parts.map(p => parseInt(p, 10));
-  return new Date(y, m - 1, d);
+  return new Date(Date.UTC(y, m - 1, d)); // UTC supaya ExcelJS tidak menggeser tanggal
 }
 
 function formatTanggal(iso) {
@@ -250,6 +250,15 @@ function formatTanggal(iso) {
   if (parts.length !== 3) return iso;
   const [y, m, d] = parts;
   return `${parseInt(d, 10)} ${BULAN[parseInt(m, 10) - 1]} ${y}`;
+}
+
+// ExcelJS menulis objek Date sebagai waktu UTC tanpa info zona waktu, jadi
+// jam di Excel selisih (WIB = UTC+7 -> tampil mundur 7 jam). Geser dulu
+// dengan offset zona waktu lokal supaya jam di Excel = jam di aplikasi.
+function tsToExcelDate(ts) {
+  if (!ts) return null;
+  const d = new Date(ts);
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000);
 }
 
 function formatWaktu(ts) {
@@ -2225,7 +2234,7 @@ function isoDateToLocalDate(iso) {
   if (!iso || typeof iso !== 'string') return null;
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
   if (!m) return null;
-  return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  return new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]))); // UTC supaya ExcelJS tidak menggeser tanggal
 }
 
 // Styling umum: header tebal berwarna, border tipis di semua sel terisi,
@@ -2544,8 +2553,8 @@ function addMonthSheet(workbook, sheetName, entries, batchInfo) {
       t.jumlah,
       t.jumlahPallet != null ? t.jumlahPallet : null,
       t.keterangan || '',
-      new Date(t.createdAt),
-      new Date(t.updatedAt),
+      tsToExcelDate(t.createdAt),
+      tsToExcelDate(t.updatedAt),
       t.id,
     ]);
   });
@@ -2558,7 +2567,7 @@ function addMonthSheet(workbook, sheetName, entries, batchInfo) {
     row.getCell(6).numFmt = 'dd/mm/yyyy';
     row.getCell(14).numFmt = 'dd/mm/yyyy';
     [8, 9, 10, 11, 12, 18].forEach(c => { row.getCell(c).numFmt = '#,##0'; row.getCell(c).alignment = { horizontal: 'right' }; });
-    [13, 19].forEach(c => { row.getCell(c).numFmt = '#,##0.##'; row.getCell(c).alignment = { horizontal: 'right' }; });
+    [13, 19].forEach(c => { row.getCell(c).numFmt = Number.isInteger(row.getCell(c).value) ? '#,##0' : '#,##0.##'; row.getCell(c).alignment = { horizontal: 'right' }; });
     row.getCell(21).numFmt = 'dd/mm/yyyy hh:mm';
     row.getCell(22).numFmt = 'dd/mm/yyyy hh:mm';
     const stok = row.getCell(12).result != null ? row.getCell(12).result : 0;
